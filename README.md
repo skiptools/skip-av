@@ -355,8 +355,3 @@ Support levels:
 ## Contributing
 
 We welcome contributions to SkipAV. The Skip product [documentation](https://skip.dev/docs/contributing/) includes helpful instructions and tips on local Skip library development.
-
-## License
-
-This software is licensed under the 
-[Mozilla Public License 2.0](https://www.mozilla.org/MPL/).
