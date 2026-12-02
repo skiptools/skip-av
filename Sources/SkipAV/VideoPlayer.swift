@@ -18,17 +18,35 @@ import androidx.compose.ui.platform.LocalContext
 public struct VideoPlayer: View {
     
     let player: AVPlayer
+    let contentMode: ContentMode
     
     var isFullscreen: Binding<Bool>?
 
     public init(player: AVPlayer) {
+        self.init(player: player, contentMode: .fit)
+    }
+
+    /// Android-only content mode.
+    // SKIP @nobridge
+    public init(player: AVPlayer, contentMode: ContentMode) {
         self.player = player
+        self.contentMode = contentMode
         self.isFullscreen = nil
     }
     
     /// Android-only API to handle fullscreen button
     public init(player: AVPlayer, isFullscreen: Binding<Bool>) {
+        self.init(player: player, isFullscreen: isFullscreen, contentMode: .fit)
+    }
+
+    // SKIP @nobridge
+    public init(
+        player: AVPlayer,
+        isFullscreen: Binding<Bool>,
+        contentMode: ContentMode
+    ) {
         self.player = player
+        self.contentMode = contentMode
         self.isFullscreen = isFullscreen
     }
 
@@ -45,7 +63,9 @@ public struct VideoPlayer: View {
             AndroidView(factory: { ctx in
                 let playerView = PlayerView(ctx)
                 player.prepare(ctx)
-                playerView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                playerView.resizeMode = contentMode == .fill
+                    ? AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                    : AspectRatioFrameLayout.RESIZE_MODE_FIT
                 playerView.controllerAutoShow = false // hide controls initially, like on iOS
                 playerView.player = player.mediaPlayer
                 // Enable fullscreen button and handle fullscreen transitions
@@ -56,6 +76,9 @@ public struct VideoPlayer: View {
                 }
                 return playerView
             }, modifier: modifier, update: { playerView in
+                playerView.resizeMode = contentMode == .fill
+                    ? AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                    : AspectRatioFrameLayout.RESIZE_MODE_FIT
             })
         }
     }
