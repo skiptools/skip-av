@@ -26,6 +26,13 @@ public struct VideoPlayer: View {
         self.init(player: player, contentMode: .fit)
     }
 
+    public init(player: AVPlayer, bridgedContentMode: Int) {
+        self.init(
+            player: player,
+            contentMode: ContentMode(rawValue: bridgedContentMode) ?? .fit
+        )
+    }
+
     /// Android-only content mode.
     // SKIP @nobridge
     public init(player: AVPlayer, contentMode: ContentMode) {
