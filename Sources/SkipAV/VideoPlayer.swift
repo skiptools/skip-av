@@ -9,6 +9,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.ui.PlayerView
 import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.compose.ContentFrame
+import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 import androidx.media3.ui.compose.PlayerSurface
 import androidx.media3.ui.compose.SURFACE_TYPE_SURFACE_VIEW
 import androidx.media3.ui.compose.modifiers.resizeWithContentScale
@@ -20,6 +22,7 @@ public struct VideoPlayer: View {
     let player: AVPlayer
     // SKIP @nobridge
     let contentMode: ContentMode
+    private let usesTextureSurface: Bool
     
     var isFullscreen: Binding<Bool>?
 
@@ -27,18 +30,20 @@ public struct VideoPlayer: View {
         self.init(player: player, contentMode: .fit)
     }
 
-    public init(player: AVPlayer, bridgedContentMode: Int) {
+    public init(player: AVPlayer, bridgedContentMode: Int, usesTextureSurface: Bool) {
         self.init(
             player: player,
-            contentMode: ContentMode(rawValue: bridgedContentMode) ?? .fit
+            contentMode: ContentMode(rawValue: bridgedContentMode) ?? .fit,
+            usesTextureSurface: usesTextureSurface
         )
     }
 
     /// Android-only content mode.
     // SKIP @nobridge
-    public init(player: AVPlayer, contentMode: ContentMode) {
+    public init(player: AVPlayer, contentMode: ContentMode, usesTextureSurface: Bool = false) {
         self.player = player
         self.contentMode = contentMode
+        self.usesTextureSurface = usesTextureSurface
         self.isFullscreen = nil
     }
     
@@ -56,10 +61,23 @@ public struct VideoPlayer: View {
         self.player = player
         self.contentMode = contentMode
         self.isFullscreen = isFullscreen
+        self.usesTextureSurface = false
     }
 
     // SKIP @nobridge
     @Composable public override func ComposeContent(context: ComposeContext) {
+        if usesTextureSurface {
+            ComposeContainer(modifier: context.modifier, fillWidth: true, fillHeight: false) { modifier in
+                ContentFrame(
+                    player: player.mediaPlayer,
+                    modifier: modifier,
+                    surfaceType: SURFACE_TYPE_TEXTURE_VIEW,
+                    contentScale: contentMode == .fill ? ContentScale.Crop : ContentScale.Fit
+                )
+            }
+            return
+        }
+
         ComposeContainer(modifier: context.modifier, fillWidth: true, fillHeight: false) { modifier in
             // we could use the newer Compose PlayerSurface, but unlike the older PlayerView, it doesn't include built-in playback controls, so we would need to create our own
             /*
@@ -98,8 +116,12 @@ public struct VideoPlayer: View {
 import SkipFuseUI
 
 public extension VideoPlayer {
-    init(player: AVPlayer, contentMode: SkipSwiftUI.ContentMode) {
-        self.init(player: player, bridgedContentMode: contentMode.rawValue)
+    init(player: AVPlayer, contentMode: SkipSwiftUI.ContentMode, usesTextureSurface: Bool = false) {
+        self.init(
+            player: player,
+            bridgedContentMode: contentMode.rawValue,
+            usesTextureSurface: usesTextureSurface
+        )
     }
 }
 #endif
