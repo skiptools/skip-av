@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 public struct VideoPlayer: View {
     
     let player: AVPlayer
+    // SKIP @nobridge
     let contentMode: ContentMode
     
     var isFullscreen: Binding<Bool>?
@@ -91,4 +92,14 @@ public struct VideoPlayer: View {
     }
 }
 #endif
+#endif
+
+#if SKIP_BRIDGE
+import SkipFuseUI
+
+public extension VideoPlayer {
+    init(player: AVPlayer, contentMode: SkipSwiftUI.ContentMode) {
+        self.init(player: player, bridgedContentMode: contentMode.rawValue)
+    }
+}
 #endif
