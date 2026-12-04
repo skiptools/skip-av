@@ -25,6 +25,11 @@ settings:
 # the blocks to add to the build.gradle.kts
 build:
   contents:
+    - block: 'androidComponents'
+      contents:
+        - 'onVariants(selector().all()) { variant ->'
+        - '    variant.sources.res?.addStaticSourceDirectory("src/main/kotlin/res")'
+        - '}'
     - block: 'dependencies'
       export: false
       contents:
