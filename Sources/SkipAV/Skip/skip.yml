@@ -2,6 +2,10 @@
 
 skip:
   bridging: true
+  # res/ holds Android resources, such as layouts, which are linked into the Android res/ folder
+  resources:
+    - path: Resources
+    - path: res
 
 # the blocks to add to the settings.gradle.kts
 settings:

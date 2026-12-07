@@ -13,7 +13,7 @@ let package = Package(
         .package(url: "https://github.com/skiptools/skip-ui.git", from: "1.59.2")
     ],
     targets: [
-        .target(name: "SkipAV", dependencies: [.product(name: "SkipUI", package: "skip-ui")], plugins: [.plugin(name: "skipstone", package: "skip")]),
+        .target(name: "SkipAV", dependencies: [.product(name: "SkipUI", package: "skip-ui")], exclude: ["res"], plugins: [.plugin(name: "skipstone", package: "skip")]),
         .testTarget(name: "SkipAVTests", dependencies: ["SkipAV", .product(name: "SkipTest", package: "skip")], resources: [.process("Resources")], plugins: [.plugin(name: "skipstone", package: "skip")]),
     ]
 )
