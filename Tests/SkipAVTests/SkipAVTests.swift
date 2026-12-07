@@ -54,6 +54,16 @@ final class SkipAVTests: XCTestCase {
         XCTAssertEqual(0, queuePlayer.items().count)
     }
 
+    #if SKIP
+    public func testVideoPlayerContentModeAndTextureSurface() throws {
+        let ctx = ProcessInfo.processInfo.androidContext
+        XCTAssertTrue(VideoPlayer.makePlayerView(ctx, usesTextureSurface: true).videoSurfaceView is android.view.TextureView)
+        XCTAssertTrue(VideoPlayer.makePlayerView(ctx, usesTextureSurface: false).videoSurfaceView is android.view.SurfaceView)
+        XCTAssertEqual(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM, VideoPlayer.resizeMode(for: ContentMode.fill))
+        XCTAssertEqual(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT, VideoPlayer.resizeMode(for: ContentMode.fit))
+    }
+    #endif
+
     public func testCMTime() throws {
         let zero = CMTime.zero
         XCTAssertEqual(0.0, zero.seconds)

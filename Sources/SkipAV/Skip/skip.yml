@@ -2,6 +2,10 @@
 
 skip:
   bridging: true
+  # res/ holds Android resources, such as layouts, which are linked into the Android res/ folder
+  resources:
+    - path: Resources
+    - path: res
 
 # the blocks to add to the settings.gradle.kts
 settings:
@@ -25,11 +29,6 @@ settings:
 # the blocks to add to the build.gradle.kts
 build:
   contents:
-    - block: 'androidComponents'
-      contents:
-        - 'onVariants(selector().all()) { variant ->'
-        - '    variant.sources.res?.addStaticSourceDirectory("src/main/kotlin/res")'
-        - '}'
     - block: 'dependencies'
       export: false
       contents:
